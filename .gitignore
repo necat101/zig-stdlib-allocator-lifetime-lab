@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+allocator_lifetime_lab
+*.o
+/tmp/
+*.tmp
+zig-cache/
+zig-out/
