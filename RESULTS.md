@@ -1,16 +1,37 @@
 # zig-stdlib-allocator-lifetime-lab — RESULTS
 
-Zig: zig — 0.14.1
+## Compiler
 
-Compile ok: True, compile_time: 19.258s
+| Field | Value |
+|---|---|
+| Zig path | `zig` |
+| Zig version | 0.14.1 |
+| Compile command | `zig build-exe allocator_lifetime_lab.zig -O ReleaseSafe -femit-bin=./allocator_lifetime_lab` |
+| Compile ok | ✅ true |
+| Compile time | 19.258s |
+| Binary size | 2,739,840 bytes |
 
-Cases: 48, methods: 14, rows: 271
+## Run summary
 
-Python: 3.12.3, platform: Linux-6.17.0-1009-aws-x86_64-with-glibc2.39
+| Metric | Value |
+|---|---|
+| Cases | 48 |
+| Methods | 14 |
+| Result rows | 271 |
+| Python | 3.12.3 |
+| Platform | Linux-6.17.0-1009-aws-x86_64-with-glibc2.39 |
 
-cases.json: 60336 bytes, harness.zig: 2995 bytes, binary: 2739840 bytes
+## Artifact sizes
 
-## Per-Method Breakdown
+| File | Size |
+|---|---|
+| `cases.json` | 60,336 bytes |
+| `allocator_lifetime_lab.zig` | 2,995 bytes |
+| `allocator_lifetime_lab` (binary) | 2,739,840 bytes |
+| `results_rows.csv` | – |
+| `results_rows.json` | – |
+
+## Per-method breakdown
 
 | Method | success | fail | skip | not_tested |
 |---|---|---|---|---|
@@ -29,53 +50,81 @@ cases.json: 60336 bytes, harness.zig: 2995 bytes, binary: 2739840 bytes
 | copy_size_timing_marker | 29 | 0 | 6 | 10 |
 | naive_allocator_policy_marker | 29 | 1 | 6 | 10 |
 
-## Naive Failures
+## Naive failures
 
-Naive allocator failed 1 cases (expected).
+Naive allocator failed **1 case** (expected).
 
-| case_id | fail_reason |
+| Case ID | Fail Reason |
 |---|---|
-| missing_deinit_expected_naive_fail_01 | missing_deinit_expected_naive_fail |
+| `missing_deinit_expected_naive_fail_01` | missing_deinit_expected_naive_fail |
 
-## Skip Matrix
+The naive allocator policy forgets `deinit`, assumes arena-owned values can safely outlive the arena, assumes fixed buffers never run out, assumes reset zeroes memory, assumes fallback allocation has no ownership consequences, and assumes debug allocator proof equals production safety.
 
-| category | reason | count |
+## Skip / not-run matrix
+
+Invalid memory operations and out-of-scope contexts are intentionally marked `skip` or `not_tested` – never executed.
+
+### Lifetime / memory safety – not run
+
+| Category | Reason | Count |
 |---|---|---|
-| debug_allocator_context | debug_allocator_context_not_tested | 6 |
-| debug_allocator_context | leak_intentionally_not_run | 6 |
-| debug_allocator_context | test_allocator_leak_detection_context | 6 |
-| lifetime_policy | arena_value_not_retained_after_deinit | 5 |
-| lifetime_policy | double_free_not_run | 5 |
-| lifetime_policy | free_wrong_owner_not_run | 5 |
-| lifetime_policy | use_after_arena_deinit_not_run | 5 |
-| production_service_not_tested | actor_or_coroutine_lifetime_context_not_tested | 6 |
-| production_service_not_tested | gc_raii_rust_context_not_tested | 6 |
-| production_service_not_tested | http_server_not_tested | 6 |
-| production_service_not_tested | production_allocator_not_tested | 6 |
-| safety_scope | toy_lab_safety_caveats | 5 |
-| std_json_context | json_parse_lifetime_context_not_tested | 5 |
-| std_json_context | std_json_not_required | 5 |
-| zeroing_caveat | sensitive_data_zeroization_not_proved | 6 |
-| zeroing_caveat | stale_memory_read_not_run | 6 |
+| `lifetime_policy` | arena_value_not_retained_after_deinit | 5 |
+| `lifetime_policy` | double_free_not_run | 5 |
+| `lifetime_policy` | free_wrong_owner_not_run | 5 |
+| `lifetime_policy` | use_after_arena_deinit_not_run | 5 |
+| `debug_allocator_context` | leak_intentionally_not_run | 6 |
+| `zeroing_caveat` | stale_memory_read_not_run | 6 |
+
+### Context markers – not tested
+
+| Category | Reason | Count |
+|---|---|---|
+| `debug_allocator_context` | debug_allocator_context_not_tested | 6 |
+| `debug_allocator_context` | test_allocator_leak_detection_context | 6 |
+| `std_json_context` | json_parse_lifetime_context_not_tested | 5 |
+| `std_json_context` | std_json_not_required | 5 |
+| `zeroing_caveat` | sensitive_data_zeroization_not_proved | 6 |
+| `production_service_not_tested` | actor_or_coroutine_lifetime_context_not_tested | 6 |
+| `production_service_not_tested` | gc_raii_rust_context_not_tested | 6 |
+| `production_service_not_tested` | http_server_not_tested | 6 |
+| `production_service_not_tested` | production_allocator_not_tested | 6 |
+| `safety_scope` | toy_lab_safety_caveats | 5 |
 
 ## Environment
 
-- zig: zig
-- zig_version: 0.14.1
-- compile_ok: True
-- binary_size: 2739840
-- peak memory (tracemalloc): 317971
+| Field | Value |
+|---|---|
+| Zig path | `zig` |
+| Zig version | 0.14.1 |
+| Compile ok | ✅ true |
+| Binary size | 2,739,840 bytes |
+| Peak memory (tracemalloc) | 317,971 bytes |
+| Python | 3.12.3 |
+| Platform | Linux-6.17.0-1009-aws-x86_64-with-glibc2.39 |
 
-## Scope / Honesty
+## Scope / Honesty checklist
 
-- HN thread accessed: yes, via Hacker News API CLI
-- network/API/package manager: none during run, except HN pre-read
-- invalid memory not run: yes
-- allocator lifetime scope: arena, fixed_buffer, fallback, clone tested
-- zeroing not proved: yes
-- portability not tested: Zig version specific
-- production service not tested: HTTP server, GC/RAII/Rust, async lifetimes not tested
+| Claim | Status |
+|---|---|
+| HN thread accessed via HN API CLI | ✅ Yes – thread 40682863, before README |
+| Network / API / package manager during run | ❌ None (except HN pre-read) |
+| Invalid memory executed | ❌ No – use-after-free, stale reads, double free, etc. marked `not_run` |
+| Allocator lifetime scope tested | ✅ Arena, FixedBuffer, fallback, clone |
+| Zeroing proved secure | ❌ No – zeroing caveats marked not_tested |
+| Portability tested | ❌ No – Zig 0.14.1 only |
+| Production service tested | ❌ No – HTTP server, GC/RAII/Rust, async lifetimes are HN discussion context only |
 
 ## Conclusions
 
-Allocator lifetimes must be explicit in Zig. ArenaAllocator simplifies request-scoped cleanup. Values outliving an arena must be cloned. FixedBufferAllocator gives bounded OOM behavior. Zig has explicit deinit, no automatic destructors. Zeroing is not guaranteed.
+| Finding | Detail |
+|---|---|
+| Allocator lifetimes must be explicit | Zig passes `std.mem.Allocator` as a parameter – policy is visible |
+| ArenaAllocator simplifies cleanup | Request-scoped allocations freed in O(1) via `arena.deinit()` |
+| Values outliving an arena must be cloned | Into a longer-lived allocator |
+| FixedBufferAllocator bounds allocations | Deterministic OOM behavior, no heap |
+| Explicit deinit, no automatic destructors | `defer` helps but programmer chooses boundaries |
+| Zeroing is NOT guaranteed | Allocator reuse / stale memory caveats apply |
+
+---
+
+**Artifacts:** [`results_rows.csv`](results_rows.csv) · [`results_rows.json`](results_rows.json) · [`cases.json`](cases.json)
